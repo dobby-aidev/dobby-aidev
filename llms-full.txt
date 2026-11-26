@@ -67,7 +67,7 @@
   - Fully client-side computation ensuring zero telemetry leaks for personal birth data.
 
 ### 3. Dona Nova (Live 3D Geospatial Intelligence)
-- **Live URL:** https://donanova.donacodex.workers.dev
+- **Live URL:** https://nova.donacodex.com
 - **Repository:** https://github.com/dobby-aidev/dona-nova-showcase
 - **Description:** Planetary-scale 3D WebGL intelligence visualization depicting real-time energy, environmental, and telecommunications infrastructure.
 - **Key Features:**

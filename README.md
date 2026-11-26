@@ -17,7 +17,7 @@
 [![Whop Store](https://img.shields.io/badge/🛍️%20Whop%20Store-donacodex-FFB800?style=for-the-badge)](https://whop.com/donacodex/)
 [![Agent Critiq](https://img.shields.io/badge/Agent%20Critiq-agentcritiq.com-10b981?style=for-the-badge&logo=globe&logoColor=white)](https://agentcritiq.com)
 [![Dona Mistik](https://img.shields.io/badge/🔮%20Dona%20Mistik-Live%20AI%20Astrology-D4AF37?style=for-the-badge&logo=cloudflare&logoColor=white)](https://mistik.donacodex.com)
-[![Dona Nova](https://img.shields.io/badge/🌐%20Dona%20Nova-Live%20Platform-00C7B7?style=for-the-badge&logo=cloudflare&logoColor=white)](https://donanova.donacodex.workers.dev)
+[![Dona Nova](https://img.shields.io/badge/🌐%20Dona%20Nova-Live%20Platform-00C7B7?style=for-the-badge&logo=cloudflare&logoColor=white)](https://nova.donacodex.com)
 [![AI Coin Empire](https://img.shields.io/badge/🪙%20AI%20Coin%20Empire-Live%20Game-F59E0B?style=for-the-badge&logo=cloudflare&logoColor=white)](https://aicoinempire.donacodex.com)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/dobbyb-aidev)
 [![X / Twitter](https://img.shields.io/badge/X%20(Twitter)-dobbyb__ai-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/dobbyb_ai)
@@ -167,7 +167,7 @@ Hi! I'm **Dobby B (@dobby-aidev)** — AI Systems Architect & Founder at **Dona 
 ---
 
 ### 🌐 [Dona Nova Showcase](https://github.com/dobby-aidev/dona-nova-showcase) — 3D WebGL Infrastructure Intelligence Platform
-> **[Live Platform](https://donanova.donacodex.workers.dev)** — The World's Infrastructure Intelligence Digital Planet. Visualizes global power grids, 35,000+ power plants, carbon intensity telemetry, and IXPs in 3D WebGL via verified real-time APIs (EIA, ENTSO-E, Electricity Maps, WRI).
+> **[Live Platform](https://nova.donacodex.com)** — The World's Infrastructure Intelligence Digital Planet. Visualizes global power grids, 35,000+ power plants, carbon intensity telemetry, and IXPs in 3D WebGL via verified real-time APIs (EIA, ENTSO-E, Electricity Maps, WRI).
 >
 > `Next.js 16` `Three.js / R3F` `TypeScript` `Cloudflare Workers` `Tailwind CSS v4`
 

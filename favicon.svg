@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="28" fill="#121018" stroke="rgba(245,238,220,0.45)" stroke-width="3"/>
+  <!-- Outer ring -->
+  <circle cx="64" cy="64" r="44" fill="none" stroke="rgba(245,238,220,0.4)" stroke-width="1.5"/>
+  <!-- Inner ring dashed -->
+  <circle cx="64" cy="64" r="34" fill="none" stroke="rgba(238,220,178,0.7)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <!-- Core circle -->
+  <circle cx="64" cy="64" r="22" fill="#100d17" stroke="#f5eedc" stroke-width="2"/>
+  <!-- DC letters -->
+  <text x="64" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#f5eedc" letter-spacing="1">DONA</text>
+  <text x="64" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="#d4af37" letter-spacing="2">CODEX</text>
+  <!-- Corner brackets -->
+  <path d="M18 18 L18 30 M18 18 L30 18" stroke="rgba(245,238,220,0.5)" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M110 18 L110 30 M110 18 L98 18" stroke="rgba(245,238,220,0.5)" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M18 110 L18 98 M18 110 L30 110" stroke="rgba(245,238,220,0.5)" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M110 110 L110 98 M110 110 L98 110" stroke="rgba(245,238,220,0.5)" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- Status dot -->
+  <circle cx="64" cy="92" r="3.5" fill="#10b981"/>
+</svg>

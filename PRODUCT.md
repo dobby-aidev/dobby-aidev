@@ -64,7 +64,8 @@ Başarı: ziyaretçi bir iş teklifini veya freelance/danışmanlık talebini ba
 **Canlı ürünler:**
 - Agent Critiq: https://agentcritiq.com — 100+ AI aracı benchmark platformu
 - Dona Mistik: https://mistik.donacodex.com — AI astroloji + natal chart motoru
-- Dona Nova: https://donanova.donacodex.workers.dev — 35.000+ güç tesisi WebGL haritası
+- Dona Nova: https://nova.donacodex.com — 35.000+ güç tesisi WebGL haritası
+- Dona RAG: https://rag.donacodex.com — Zero-retention in-memory kurumsal RAG asistanı
 - AI Coin Empire: https://aicoinempire.donacodex.com — multiplayer WebSocket strateji oyunu
 
 **Kanıtlanmış kimlik bilgileri:**

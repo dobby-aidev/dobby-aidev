@@ -34,7 +34,7 @@
   - Open dataset published on HuggingFace.
 - **Dona Mistik (Live Ephemeris & AI Natal):** https://mistik.donacodex.com
   - Privacy-first AI astrology, astronomical ephemeris algorithms, and 22 Major Arcana Jungian analytical tarot.
-- **Dona Nova (Live 3D Geospatial Intelligence):** https://donanova.donacodex.workers.dev
+- **Dona Nova (Live 3D Geospatial Intelligence):** https://nova.donacodex.com
   - Planetary-scale 3D WebGL platform visualizing 35,000+ power plants, carbon emissions, and submarine fiber optic cables.
 - **ApexBrain Nexus (Actor-Critic DRL Quant Trading Agent):** https://github.com/dobby-aidev/dona-nexus-showcase
   - Deep Reinforcement Learning (Actor-Critic) quant agent trained on L5 orderbook microstructure and CVD (+74.24% ROI).

@@ -92,7 +92,9 @@ const TRANSLATIONS = {
     swipe_hint: 'KAYDIRARAK İNCELEYİN',
     arch_system_tag: 'SİSTEM MİMARİSİ // 3D DEKONSTRÜKSİYON',
     arch_explode: 'KATMAN AYRIŞTIRMA (EXPLODE)',
-    gallery_title: 'PROJE GALERİSİ'
+    gallery_title: 'PROJE GALERİSİ',
+    hack_warn: '⚠ SAKIN TIKLAMA',
+    hack_sub: 'tıklarsan olacaklardan\nben sorumlu değilim'
   },
   en: {
     hero_cert_title: 'CERTIFIED AI ENGINEER',
@@ -141,7 +143,9 @@ const TRANSLATIONS = {
     swipe_hint: 'SWIPE / DRAG TO BROWSE',
     arch_system_tag: 'SYSTEM ARCHITECTURE // 3D DECONSTRUCTION',
     arch_explode: 'LAYER EXPLOSION (EXPLODE)',
-    gallery_title: 'PROJECT GALLERY'
+    gallery_title: 'PROJECT GALLERY',
+    hack_warn: '⚠ DO NOT CLICK',
+    hack_sub: 'i am not responsible\nfor what happens next'
   }
 };
 
@@ -164,7 +168,7 @@ const PROJECTS = [
   {
     id: 'dona-rag',
     pid: 'ENTERPRISE RAG // PID·4213',
-    category: 'intelligence',
+    category: 'live',
     title: 'Dona RAG Assistant',
     meta: 'ZERO-RETENTION IN-MEMORY DOCUMENT INTELLIGENCE',
     tech: ['Groq LPU', 'Llama-3.3-70B', 'PDF.js', 'Cloudflare Workers', 'Cosine Similarity', 'WebAssembly'],
@@ -173,6 +177,7 @@ const PROJECTS = [
     img: 'assets/dona_rag_1.webp',
     single: 'assets/dona_rag_1.webp',
     galleryCount: 1,
+    live: 'https://rag.donacodex.com',
     repo: 'https://github.com/dobby-aidev/dona-rag-assistant-showcase'
   },
   {
@@ -204,7 +209,7 @@ const PROJECTS = [
     galleryCount: 2,
     prefix: 'assets/dona_nova_',
     ext: 'webp',
-    live: 'https://donanova.donacodex.workers.dev',
+    live: 'https://nova.donacodex.com',
     repo: 'https://github.com/dobby-aidev/dona-nova-showcase'
   },
   {
@@ -472,23 +477,41 @@ function triggerQuantumHeroIntro() {
 /* --------------------------------------------------------------------------
    1. WATER RIPPLE + UPWARD AMBIENT PARTICLES (FAST GPU CANVAS)
    -------------------------------------------------------------------------- */
+let activeViewId = (document.body && document.body.dataset && document.body.dataset.initialView) || 'home';
+
 function initWaterAndParticles() {
   const canvas = document.getElementById('canvas-3d');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true });
   let width, height;
   let particles = [];
   let ripples = [];
   let mouse = { x: null, y: null };
 
+  // Pre-render offscreen glow sprite once (eliminates per-frame CPU shadowBlur)
+  const glowSprite = document.createElement('canvas');
+  glowSprite.width = 32;
+  glowSprite.height = 32;
+  const gCtx = glowSprite.getContext('2d');
+  const grad = gCtx.createRadialGradient(16, 16, 1, 16, 16, 16);
+  grad.addColorStop(0, 'rgba(255, 250, 240, 0.95)');
+  grad.addColorStop(0.35, 'rgba(245, 238, 220, 0.45)');
+  grad.addColorStop(1, 'rgba(245, 238, 220, 0)');
+  gCtx.fillStyle = grad;
+  gCtx.fillRect(0, 0, 32, 32);
+
   function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     particles = [];
-    const isMobile = window.innerWidth <= 768;
+    const isMobile = width <= 768;
     const count = isMobile
-      ? Math.min(20, Math.max(12, Math.floor((width * height) / 38000)))
-      : Math.min(45, Math.max(25, Math.floor((width * height) / 30000)));
+      ? Math.min(18, Math.max(10, Math.floor((width * height) / 42000)))
+      : Math.min(40, Math.max(22, Math.floor((width * height) / 34000)));
     for (let i = 0; i < count; i++) {
       particles.push(new UpwardParticle(true));
     }
@@ -536,14 +559,13 @@ function initWaterAndParticles() {
       if (this.y < -25) this.reset();
     }
     draw() {
-      ctx.save();
+      const r = Math.max(0.5, this.size);
+      const spriteSize = r * 5.2;
+      ctx.drawImage(glowSprite, this.x - spriteSize * 0.5, this.y - spriteSize * 0.5, spriteSize, spriteSize);
       ctx.beginPath();
-      ctx.arc(this.x, this.y, Math.max(0.4, this.size), 0, Math.PI * 2);
+      ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
       ctx.fillStyle = this.scheme.fill;
-      ctx.shadowBlur = this.size * 5;
-      ctx.shadowColor = this.scheme.glow;
       ctx.fill();
-      ctx.restore();
     }
   }
 
@@ -700,14 +722,11 @@ function initWaterAndParticles() {
           const curX = p1.x + (p2.x - p1.x) * pulse.progress;
           const curY = p1.y + (p2.y - p1.y) * pulse.progress;
           const sparkSize = 2.4 * ((p1.scale + p2.scale) * 0.5);
-
+          ctx.drawImage(glowSprite, curX - sparkSize * 3, curY - sparkSize * 3, sparkSize * 6, sparkSize * 6);
           ctx.beginPath();
           ctx.arc(curX, curY, sparkSize, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-          ctx.shadowColor = 'rgba(245, 238, 220, 0.9)';
-          ctx.shadowBlur = 10;
           ctx.fill();
-          ctx.shadowBlur = 0;
         }
       });
 
@@ -719,18 +738,11 @@ function initWaterAndParticles() {
         const nodeSize = p.orig.baseSize * p.scale;
         const alpha = Math.max(0.2, Math.min(1, p.scale));
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, nodeSize * 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 238, 220, ${alpha * 0.16})`;
-        ctx.fill();
-
+        ctx.drawImage(glowSprite, p.x - nodeSize * 3.2, p.y - nodeSize * 3.2, nodeSize * 6.4, nodeSize * 6.4);
         ctx.beginPath();
         ctx.arc(p.x, p.y, nodeSize, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(245, 238, 220, ${alpha * 0.95})`;
-        ctx.shadowColor = 'rgba(245, 238, 220, 0.8)';
-        ctx.shadowBlur = 8;
         ctx.fill();
-        ctx.shadowBlur = 0;
       });
     }
   }
@@ -780,10 +792,12 @@ function initWaterAndParticles() {
 
   function render() {
     if (isCanvasPaused) return;
+    if (window.DonaPerformanceEngine && window.DonaPerformanceEngine._tick) {
+      window.DonaPerformanceEngine._tick();
+    }
 
     // View-Aware RAM/CPU Throttle: Detail & Contact pages cover canvas completely
-    const activePage = document.querySelector('.at-view-page.active');
-    const isHomeOrWork = activePage && (activePage.id === 'view-home' || activePage.id === 'view-work');
+    const isHomeOrWork = activeViewId === 'home' || activeViewId === 'work';
 
     ctx.clearRect(0, 0, width, height);
 
@@ -973,6 +987,7 @@ function initTabletGestures() {
 
   let dragStartX = 0;
   let dragStartY = 0;
+  let dragStartTime = 0;
   let isSwiping = false;
 
   matrix.addEventListener('pointerdown', (e) => {
@@ -982,6 +997,7 @@ function initTabletGestures() {
     isSwiping = true;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
+    dragStartTime = performance.now();
 
     try {
       if (matrix.setPointerCapture) {
@@ -990,9 +1006,19 @@ function initTabletGestures() {
     } catch (_) { }
   });
 
+  matrix.addEventListener('pointermove', (e) => {
+    if (!isSwiping) return;
+    const dx = Math.max(-120, Math.min(120, e.clientX - dragStartX));
+    matrix.style.transform = `translate3d(${dx * 0.18}px, 0, 0) rotateY(${dx * 0.04}deg)`;
+  });
+
   const handlePointerEnd = (e) => {
     if (isSwiping) {
       isSwiping = false;
+      matrix.style.transition = 'transform 0.36s cubic-bezier(0.16, 1, 0.3, 1)';
+      matrix.style.transform = 'translate3d(0, 0, 0) rotateY(0deg)';
+      setTimeout(() => { matrix.style.transition = ''; }, 360);
+
       try {
         if (matrix.releasePointerCapture && matrix.hasPointerCapture && matrix.hasPointerCapture(e.pointerId)) {
           matrix.releasePointerCapture(e.pointerId);
@@ -1001,35 +1027,37 @@ function initTabletGestures() {
 
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
+      const dt = Math.max(16, performance.now() - dragStartTime);
+      const vx = Math.abs(dx) / dt;
+      const vy = Math.abs(dy) / dt;
       const count = filteredProjects.length;
       if (count <= 1) return;
 
       const isMobile = window.innerWidth <= 768;
 
       if (isMobile) {
-        // Support both horizontal swipe (left/right) and vertical swipe (up/down)
         if (Math.abs(dx) > Math.abs(dy)) {
-          if (dx < -30) {
+          if (dx < -28 || (vx > 0.35 && dx < -12)) {
             activeTabletIndex = (activeTabletIndex + 1) % count;
             updateCodexTablets();
-          } else if (dx > 30) {
+          } else if (dx > 28 || (vx > 0.35 && dx > 12)) {
             activeTabletIndex = (activeTabletIndex - 1 + count) % count;
             updateCodexTablets();
           }
         } else {
-          if (dy < -30) {
+          if (dy < -28 || (vy > 0.35 && dy < -12)) {
             activeTabletIndex = (activeTabletIndex + 1) % count;
             updateCodexTablets();
-          } else if (dy > 30) {
+          } else if (dy > 28 || (vy > 0.35 && dy > 12)) {
             activeTabletIndex = (activeTabletIndex - 1 + count) % count;
             updateCodexTablets();
           }
         }
       } else {
-        if (dx > 45) {
+        if (dx > 40 || (vx > 0.35 && dx > 16)) {
           activeTabletIndex = (activeTabletIndex - 1 + count) % count;
           updateCodexTablets();
-        } else if (dx < -45) {
+        } else if (dx < -40 || (vx > 0.35 && dx < -16)) {
           activeTabletIndex = (activeTabletIndex + 1) % count;
           updateCodexTablets();
         }
@@ -1137,6 +1165,7 @@ function triggerCameraFlyThroughWarp(cardElement, clickEvent) {
 
 function switchView(viewName, updateUrl = true) {
   if (viewName === 'about') viewName = 'contact';
+  activeViewId = viewName;
 
   const currentActivePage = document.querySelector('.at-view-page.active');
   const isLeavingDetail = currentActivePage && currentActivePage.id === 'view-detail' && viewName !== 'detail';
@@ -2776,7 +2805,7 @@ window.DonaPerformanceEngine = (() => {
   let tier = 'ultra'; // 'ultra' | 'balanced' | 'eco'
   let lowFpsStreak = 0;
 
-  function monitorLoop() {
+  function tick() {
     frameCount++;
     const now = performance.now();
     const elapsed = now - lastTime;
@@ -2803,7 +2832,6 @@ window.DonaPerformanceEngine = (() => {
         }
       }
     }
-    requestAnimationFrame(monitorLoop);
   }
 
   function gcDisposal() {
@@ -2825,9 +2853,8 @@ window.DonaPerformanceEngine = (() => {
     if (document.hidden) gcDisposal();
   });
 
-  requestAnimationFrame(monitorLoop);
-
   return {
+    _tick: tick,
     getFps: () => currentFps,
     getTier: () => tier,
     gc: gcDisposal,
@@ -2835,3 +2862,637 @@ window.DonaPerformanceEngine = (() => {
   };
 })();
 
+/* ==========================================================================
+   NEURAL COMMAND PALETTE (Cmd+K / Ctrl+K / '/')
+   ========================================================================== */
+(() => {
+  const backdrop = document.getElementById('cmd-palette');
+  const input = document.getElementById('cmd-palette-input');
+  const list = document.getElementById('cmd-palette-list');
+  if (!backdrop || !input || !list) return;
+
+  let selectedIndex = 0;
+  let currentItems = [];
+
+  function buildCommands() {
+    const isEn = currentLang === 'en';
+    const base = [
+      { title: isEn ? 'Home // Neural Core' : 'Ana Sayfa // Neural Core', sub: isEn ? 'Return to hero view' : 'Ana görünüme dön', badge: 'VIEW', run: () => switchView('home') },
+      { title: isEn ? 'Projects // 3D Stage' : 'Projeler // 3D Sahne', sub: isEn ? 'Explore all 12 systems' : 'Tüm 12 sistemi keşfet', badge: 'VIEW', run: () => switchView('work') },
+      { title: isEn ? 'About & Contact' : 'Hakkında & İletişim', sub: isEn ? 'Nodes, credentials & form' : 'Düğümler, sertifikalar & form', badge: 'VIEW', run: () => switchView('contact') },
+      { title: isEn ? 'Switch to Turkish (TR)' : 'Switch to English (EN)', sub: isEn ? 'Dil değiştir' : 'Change interface language', badge: 'LANG', run: () => toggleLanguage() },
+      { title: isEn ? 'Open Resume / CV' : 'Özgeçmiş / CV Aç', sub: 'resume.html', badge: 'DOC', run: () => { window.location.href = 'resume.html'; } }
+    ];
+
+    const projectItems = (typeof PROJECTS !== 'undefined' ? PROJECTS : []).map((p) => ({
+      title: p.title,
+      sub: p.meta,
+      badge: p.category.toUpperCase(),
+      run: () => openDetail(p, null, null, true)
+    }));
+
+    return [...base, ...projectItems];
+  }
+
+  function renderList(query = '') {
+    const q = query.trim().toLowerCase();
+    const all = buildCommands();
+    currentItems = q
+      ? all.filter((item) => item.title.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q) || item.badge.toLowerCase().includes(q))
+      : all;
+
+    if (selectedIndex >= currentItems.length) selectedIndex = 0;
+
+    if (currentItems.length === 0) {
+      list.innerHTML = `<div class="cmd-palette-empty">${currentLang === 'en' ? 'No matching command or system.' : 'Eşleşen komut veya sistem bulunamadı.'}</div>`;
+      return;
+    }
+
+    list.innerHTML = currentItems.map((item, idx) => `
+      <button type="button" class="cmd-palette-item${idx === selectedIndex ? ' selected' : ''}" data-cmd-idx="${idx}">
+        <span class="cmd-item-main">
+          <span class="cmd-item-title">${item.title}</span>
+          <span class="cmd-item-sub">${item.sub}</span>
+        </span>
+        <span class="cmd-item-badge">${item.badge}</span>
+      </button>
+    `).join('');
+  }
+
+  function openPalette() {
+    selectedIndex = 0;
+    input.value = '';
+    input.placeholder = currentLang === 'en' ? 'Jump to project, view, or action...' : 'Proje, görünüm veya komut ara...';
+    renderList('');
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closePalette() {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function executeIndex(idx) {
+    const item = currentItems[idx];
+    if (!item) return;
+    closePalette();
+    item.run();
+  }
+
+  window.openCommandPalette = openPalette;
+  window.closeCommandPalette = closePalette;
+
+  input.addEventListener('input', (e) => {
+    selectedIndex = 0;
+    renderList(e.target.value);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentItems.length) {
+        selectedIndex = (selectedIndex + 1) % currentItems.length;
+        renderList(input.value);
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentItems.length) {
+        selectedIndex = (selectedIndex - 1 + currentItems.length) % currentItems.length;
+        renderList(input.value);
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      executeIndex(selectedIndex);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closePalette();
+    }
+  });
+
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest('.cmd-palette-item');
+    if (!btn) return;
+    executeIndex(Number(btn.dataset.cmdIdx));
+  });
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closePalette();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const isMetaK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
+    const isSlash = e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '');
+    if (isMetaK || isSlash) {
+      e.preventDefault();
+      if (backdrop.classList.contains('open')) closePalette();
+      else openPalette();
+    } else if (e.key === 'Escape' && backdrop.classList.contains('open')) {
+      closePalette();
+    }
+  });
+})();
+
+
+// ============================================================================
+// HACK TAKEOVER EASTER EGG — initHackTakeover()
+// 90-second cinematic "breach & recovery" sequence (TR + EN).
+// Zero neon, zero particles. Total input lockout, dark video vignette,
+// full-site DOM/visual corruption across all pages, and clean restoration.
+// ============================================================================
+(function initHackTakeover() {
+  'use strict';
+
+  const btn = document.getElementById('hack-trigger-btn');
+  if (!btn) return;
+
+  let running = false;
+  let scheduledTimers = [];
+  const domMutations = [];
+
+  const LOCK_EVENTS = [
+    'pointerdown', 'pointerup', 'pointermove',
+    'mousedown', 'mouseup', 'mousemove', 'click', 'dblclick',
+    'contextmenu', 'wheel', 'touchstart', 'touchmove', 'touchend',
+    'keydown', 'keyup', 'keypress'
+  ];
+
+  function blockEvent(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    return false;
+  }
+
+  function getLang() {
+    if (typeof currentLang !== 'undefined' && (currentLang === 'en' || currentLang === 'tr')) return currentLang;
+    const htmlLang = (document.documentElement.lang || '').toLowerCase();
+    if (htmlLang.startsWith('en') || window.location.pathname.includes('/en/')) return 'en';
+    return 'tr';
+  }
+
+  const I18N = {
+    tr: {
+      panelHead: 'YÜK ENJEKSİYONU',
+      pending: 'BEKLEMEDE',
+      writing: 'YAZILIYOR...',
+      written: 'YAZILDI ✓',
+      restoring: 'GERİ ALINIYOR...',
+      restored: 'GERİ ALINDI ✓',
+      bannerTitle: 'SİSTEM RESTORE EDİLDİ',
+      bannerSub: 'MİMAR AKTİF &nbsp;// &nbsp;İHLAL KAYIT ALTINDA &nbsp;// &nbsp;İZ: NULL',
+      faz0: [
+        { t: '[SİS]  tanılama başlatılıyor...', c: 'sys', d: 0 },
+        { t: '[SSH]  dobby.donacodex.com:22 bağlanılıyor', c: 'ok', d: 320 },
+        { t: '[SSH]  el sıkışma TAMAM — uzak sunucu doğrulandı', c: 'ok', d: 700 },
+        { t: '[YTK]  atlama dizisi yüklendi', c: 'warn', d: 1100 },
+        { t: '[YTK]  yetki yükseltme: root ✓', c: 'err', d: 1600 },
+        { t: '[ENJ]  giriş aygıtları kilitlendi — fare & klavye devre dışı', c: 'err', d: 2100 },
+      ],
+      faz1: [
+        { t: '[HRT]  DOM ağacı taranıyor... tüm aktif düğümler dizine eklendi', c: 'sys' },
+        { t: '[HRT]  düzen motoru: Vanilla JS / Cloudflare Pages', c: 'sys' },
+        { t: '[ENJ]  arayüz katmanları çözülüyor — tam görsel bozulma aktif', c: 'warn' },
+      ],
+      faz1b: [
+        { t: '[ENJ]  style.css — renk ve dönüşüm matrisi geçersiz kılınıyor...', c: 'warn' },
+        { t: '[ENJ]  script.js — RAF döngüsü ve DOM konumları yamalanıyor...', c: 'warn' },
+        { t: '[ENJ]  index.html — düğümler yerinden oynatılıyor...', c: 'err' },
+      ],
+      lock1: '[DS]   depo kökünde yazma kilidi alınıyor...',
+      lock2: '[DS]   yazma kilidi edinildi — üzerine yazma başlıyor',
+      fileWritten: (f, b) => `[DS]   ${f} üzerine yazıldı — ${b.toLocaleString('tr-TR')} bayt`,
+      warn1: '[UYAR] anormal yazma düzeni algılandı',
+      warn2: '[UYAR] bütünlük arka plan süreci: yanıt tetiklendi',
+      rec1:  '[GRB]  sağlama toplamı uyuşmazlığı — geri alma başlatılıyor',
+      rec2:  '[GRB]  origin/main\'den HEAD çekiliyor...',
+      rec3:  '[GRB]  SHA-256 imzaları doğrulanıyor...',
+      fileClean: (f) => `[GRB]  ${f} — temiz doğrulandı`,
+      end1:  '[SİS]  tüm mutasyonlar geri alındı',
+      end2:  '[SİS]  DOM ağacı & giriş aygıtları geri yüklendi',
+      end3:  '[SİS]  ihlal imzası: MIMAR_AKTİF_7F3A',
+      end4:  '[SİS]  uzak sunucu tarafından bağlantı kapatıldı',
+    },
+    en: {
+      panelHead: 'PAYLOAD INJECTION',
+      pending: 'PENDING',
+      writing: 'WRITING...',
+      written: 'WRITTEN ✓',
+      restoring: 'RESTORING...',
+      restored: 'RESTORED ✓',
+      bannerTitle: 'SYSTEM RESTORED',
+      bannerSub: 'ARCHITECT ACTIVE &nbsp;// &nbsp;BREACH LOGGED &nbsp;// &nbsp;TRACE: NULL',
+      faz0: [
+        { t: '[SYS]  initializing diagnostic probe...', c: 'sys', d: 0 },
+        { t: '[SSH]  connecting to dobby.donacodex.com:22', c: 'ok', d: 320 },
+        { t: '[SSH]  handshake OK — remote host verified', c: 'ok', d: 700 },
+        { t: '[AUTH] bypass sequence loaded', c: 'warn', d: 1100 },
+        { t: '[AUTH] privilege escalation: root ✓', c: 'err', d: 1600 },
+        { t: '[INJ]  input devices locked — mouse & keyboard disabled', c: 'err', d: 2100 },
+      ],
+      faz1: [
+        { t: '[MAP]  scanning DOM tree... all active nodes indexed', c: 'sys' },
+        { t: '[MAP]  layout engine: Vanilla JS / Cloudflare Pages', c: 'sys' },
+        { t: '[INJ]  dissolving layout layers — full visual corruption active', c: 'warn' },
+      ],
+      faz1b: [
+        { t: '[INJ]  style.css — overriding colour & transform matrix...', c: 'warn' },
+        { t: '[INJ]  script.js — patching RAF loop & DOM coordinates...', c: 'warn' },
+        { t: '[INJ]  index.html — displacing rendered nodes...', c: 'err' },
+      ],
+      lock1: '[FS]   acquiring write lock on repository root...',
+      lock2: '[FS]   write lock acquired — beginning overwrite sequence',
+      fileWritten: (f, b) => `[FS]   ${f} overwritten — ${b.toLocaleString('en-US')} bytes`,
+      warn1: '[WARN] anomalous write pattern detected',
+      warn2: '[WARN] integrity daemon: response triggered',
+      rec1:  '[INT]  checksum mismatch — initiating rollback',
+      rec2:  '[INT]  pulling HEAD from origin/main...',
+      rec3:  '[INT]  verifying SHA-256 signatures...',
+      fileClean: (f) => `[INT]  ${f} — verified clean`,
+      end1:  '[SYS]  all mutations reverted',
+      end2:  '[SYS]  DOM tree & input devices restored',
+      end3:  '[SYS]  breach signature: ARCHITECT_ACTIVE_7F3A',
+      end4:  '[SYS]  connection closed by remote host',
+    }
+  };
+
+  function delay(ms) {
+    return new Promise(resolve => {
+      const t = setTimeout(resolve, ms);
+      scheduledTimers.push(t);
+    });
+  }
+
+  function clearAllTimers() {
+    scheduledTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+    scheduledTimers = [];
+  }
+
+  function snapStyle(el, prop, value) {
+    const original = el.style[prop];
+    domMutations.push({ el, prop, original });
+    el.style[prop] = value;
+  }
+
+  function snapText(el) {
+    const original = el.textContent;
+    domMutations.push({ el, text: original });
+    return original;
+  }
+
+  function rewindAll() {
+    for (let i = domMutations.length - 1; i >= 0; i--) {
+      const m = domMutations[i];
+      if (!m.el || !m.el.isConnected) continue;
+      if ('text' in m) m.el.textContent = m.text;
+      else m.el.style[m.prop] = m.original;
+    }
+    domMutations.length = 0;
+  }
+
+  function lockSite() {
+    document.documentElement.classList.add('sys-breach-locked');
+    document.body.classList.add('sys-breach-locked');
+    LOCK_EVENTS.forEach(evt => window.addEventListener(evt, blockEvent, { capture: true, passive: false }));
+  }
+
+  function unlockSite() {
+    document.documentElement.classList.remove('sys-breach-locked');
+    document.body.classList.remove('sys-breach-locked');
+    LOCK_EVENTS.forEach(evt => window.removeEventListener(evt, blockEvent, { capture: true }));
+  }
+
+  function buildVignette() {
+    const el = document.createElement('div');
+    el.id = 'hack-vignette';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('open'));
+    return el;
+  }
+
+  function buildTerminal() {
+    const panel = document.createElement('div');
+    panel.id = 'hack-terminal';
+    const lines = document.createElement('div');
+    lines.id = 'hack-terminal-lines';
+    panel.appendChild(lines);
+    document.body.appendChild(panel);
+    return { panel, lines };
+  }
+
+  function addLine(container, text, cls = 'ok', delayMs = 0) {
+    return new Promise(resolve => {
+      const t = setTimeout(() => {
+        const span = document.createElement('span');
+        span.className = 'hack-line ' + cls;
+        span.textContent = text;
+        container.appendChild(span);
+        const kids = container.children;
+        while (kids.length > 15) kids[0].remove();
+        resolve();
+      }, delayMs);
+      scheduledTimers.push(t);
+    });
+  }
+
+  const TARGET_FILES = [
+    'style.css', 'script.js', 'index.html',
+    'work.html', 'about.html', 'resume.html',
+    'en/index.html', 'llms-full.txt',
+  ];
+
+  function buildFilesPanel(copy) {
+    const panel = document.createElement('div');
+    panel.id = 'hack-files-panel';
+    panel.innerHTML = `<div class="hack-line head" style="margin-bottom:8px;letter-spacing:.18em">${copy.panelHead}</div>`;
+    const rows = {};
+    TARGET_FILES.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'hack-file-row';
+      const name = document.createElement('span');
+      name.className = 'hack-file-name';
+      name.textContent = f;
+      const status = document.createElement('span');
+      status.className = 'hack-file-status';
+      status.textContent = copy.pending;
+      row.appendChild(name);
+      row.appendChild(status);
+      panel.appendChild(row);
+      rows[f] = status;
+    });
+    document.body.appendChild(panel);
+    return { panel, rows };
+  }
+
+  const CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+  function scrambleText(el, durationMs = 1800) {
+    if (!el || !el.textContent || el.children.length > 0) return;
+    const original = el.textContent;
+    snapText(el);
+    let frame = 0;
+    const totalFrames = Math.round(durationMs / 55);
+    const id = setInterval(() => {
+      frame++;
+      const progress = frame / totalFrames;
+      const revealUpTo = Math.floor(progress * original.length);
+      let out = '';
+      for (let i = 0; i < original.length; i++) {
+        if (original[i] === ' ' || original[i] === '\n') { out += original[i]; continue; }
+        if (i < revealUpTo) { out += original[i]; continue; }
+        out += CHARSET[Math.floor(Math.random() * CHARSET.length)];
+      }
+      el.textContent = out;
+      if (frame >= totalFrames) { clearInterval(id); el.textContent = original; }
+    }, 55);
+    scheduledTimers.push(id);
+  }
+
+  const displacedEls = [];
+
+  function displaceElements(intensity = 1) {
+    const selectors = [
+      '.at-nav-pill',
+      '.at-hud-bottom-left',
+      '.at-hud-bottom-center',
+      '.at-hero-symbol-3d',
+      '.at-hero-company-badge',
+      '.at-hero-cert-badge',
+      '.at-hero-role-badge',
+      '#hero-bio-text',
+      '.at-hero-explore-btn',
+      '.at-view-page.active h1',
+      '.at-view-page.active h2',
+      '.at-project-card',
+      '.at-network-tile',
+      '.at-contact-card',
+      '.at-contact-form',
+      '.at-work-header',
+      '.at-cat-pills',
+      '.at-carousel-stage'
+    ];
+    const seen = new Set();
+    selectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        const tx = Math.round((Math.random() * 90 - 45) * intensity);
+        const ty = Math.round((Math.random() * 64 - 32) * intensity);
+        const rot = ((Math.random() * 8 - 4) * intensity).toFixed(2);
+        const skew = ((Math.random() * 5 - 2.5) * intensity).toFixed(2);
+        snapStyle(el, 'transform', el.style.transform);
+        snapStyle(el, 'transition', el.style.transition);
+        snapStyle(el, 'opacity', el.style.opacity);
+        el.style.transition = 'transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s';
+        el.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) skewX(${skew}deg)`;
+        if (Math.random() > 0.45) el.style.opacity = (0.45 + Math.random() * 0.4).toFixed(2);
+        displacedEls.push(el);
+      });
+    });
+  }
+
+  function restoreDisplacement() {
+    displacedEls.forEach(el => {
+      if (!el || !el.isConnected) return;
+      el.style.transition = 'transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s';
+      el.style.transform = '';
+      el.style.opacity = '';
+    });
+    displacedEls.length = 0;
+  }
+
+  function scrambleVisibleTexts() {
+    const textEls = document.querySelectorAll(
+      '.at-hero-role-badge, .at-nav-link, .at-view-page.active h1, .at-view-page.active h2, .at-project-title, .at-network-title, .at-hud-system-status'
+    );
+    let count = 0;
+    textEls.forEach(el => {
+      if (count >= 14) return;
+      if (el.children.length === 0 && el.textContent.trim().length > 2) {
+        scrambleText(el, 2200 + Math.random() * 1600);
+        count++;
+      }
+    });
+  }
+
+  function buildRestoreBanner(copy) {
+    const el = document.createElement('div');
+    el.id = 'hack-restore-banner';
+    el.innerHTML = `
+      <strong>${copy.bannerTitle}</strong>
+      ${copy.bannerSub}
+    `;
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function flicker(count = 2) {
+    return new Promise(resolve => {
+      let i = 0;
+      function step() {
+        document.body.classList.add('sys-flicker-active');
+        const t1 = setTimeout(() => {
+          document.body.classList.remove('sys-flicker-active');
+          i++;
+          if (i < count) { const t2 = setTimeout(step, 190); scheduledTimers.push(t2); }
+          else resolve();
+        }, 620);
+        scheduledTimers.push(t1);
+      }
+      step();
+    });
+  }
+
+  async function runSequence() {
+    running = true;
+    btn.disabled = true;
+    const lang = getLang();
+    const copy = I18N[lang] || I18N.tr;
+    const localeNum = lang === 'en' ? 'en-US' : 'tr-TR';
+
+    document.body.classList.add('sys-breach');
+    lockSite();
+
+    const vignette = buildVignette();
+    const { panel: termPanel, lines: termLines } = buildTerminal();
+    const { panel: filesPanel, rows: fileRows } = buildFilesPanel(copy);
+    const restoreBanner = buildRestoreBanner(copy);
+
+    await flicker(2);
+    await delay(300);
+    termPanel.classList.add('open');
+    await delay(200);
+
+    for (const l of copy.faz0) await addLine(termLines, l.t, l.c, l.d);
+    await delay(2600);
+
+    let lDelay = 0;
+    for (const l of copy.faz1) { lDelay += 500; await addLine(termLines, l.t, l.c, lDelay); }
+    await delay(lDelay + 500);
+
+    document.body.classList.add('sys-breach-corrupt');
+    displaceElements(0.85);
+    scrambleVisibleTexts();
+    await delay(1400);
+
+    lDelay = 0;
+    for (const l of copy.faz1b) { lDelay += 480; await addLine(termLines, l.t, l.c, lDelay); }
+    await delay(lDelay + 600);
+
+    displaceElements(1.35);
+    await flicker(1);
+    await delay(2600);
+
+    await addLine(termLines, copy.lock1, 'warn');
+    await delay(600);
+    await addLine(termLines, copy.lock2, 'err');
+    await delay(400);
+    filesPanel.classList.add('open');
+    await delay(500);
+
+    const fileDurations = [1800, 2400, 3100, 1200, 1300, 1000, 1400, 2200];
+    for (let i = 0; i < TARGET_FILES.length; i++) {
+      const f = TARGET_FILES[i];
+      const statusEl = fileRows[f];
+      const dur = fileDurations[i] || 1500;
+      statusEl.textContent = copy.writing;
+
+      if (i === 3) scrambleVisibleTexts();
+
+      let bytes = 0;
+      const target = Math.floor(Math.random() * 80000) + 20000;
+      const step = Math.floor(target / 20);
+      const counter = setInterval(() => {
+        bytes = Math.min(bytes + step + Math.floor(Math.random() * step), target);
+        statusEl.textContent = bytes.toLocaleString(localeNum) + ' B';
+      }, dur / 20);
+      scheduledTimers.push(counter);
+
+      await delay(dur);
+      clearInterval(counter);
+      statusEl.textContent = copy.written;
+      await addLine(termLines, copy.fileWritten(f, target), 'warn');
+      await delay(220);
+    }
+    await delay(1200);
+
+    await addLine(termLines, '', 'sys');
+    await addLine(termLines, copy.warn1, 'err');
+    await delay(400);
+    await addLine(termLines, copy.warn2, 'err');
+    await delay(600);
+    await addLine(termLines, copy.rec1, 'warn', 300);
+    await delay(1000);
+    await addLine(termLines, copy.rec2, 'ok', 200);
+    await delay(800);
+    await addLine(termLines, copy.rec3, 'ok', 200);
+    await delay(600);
+
+    for (let i = TARGET_FILES.length - 1; i >= 0; i--) {
+      const f = TARGET_FILES[i];
+      const statusEl = fileRows[f];
+      statusEl.textContent = copy.restoring;
+      statusEl.className = 'hack-file-status';
+      await delay(280 + Math.random() * 320);
+      statusEl.textContent = copy.restored;
+      statusEl.className = 'hack-file-status restored';
+      await addLine(termLines, copy.fileClean(f), 'ok');
+    }
+    await delay(1000);
+
+    document.body.classList.remove('sys-breach-corrupt');
+    restoreDisplacement();
+    await delay(900);
+
+    await addLine(termLines, '', 'sys');
+    await addLine(termLines, copy.end1, 'ok');
+    await delay(300);
+    await addLine(termLines, copy.end2, 'ok');
+    await delay(300);
+    await addLine(termLines, copy.end3, 'head');
+    await delay(500);
+    await addLine(termLines, copy.end4, 'sys');
+    await delay(1200);
+
+    filesPanel.classList.remove('open');
+    vignette.style.transition = 'opacity 1.4s ease';
+    vignette.style.opacity = '0';
+    await delay(500);
+    restoreBanner.classList.add('open');
+    await delay(3200);
+
+    termPanel.style.transition = 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s';
+    termPanel.style.opacity = '0';
+    termPanel.style.transform = 'translateY(100%)';
+    restoreBanner.style.opacity = '0';
+    await delay(700);
+
+    document.body.classList.remove('sys-breach', 'sys-breach-corrupt', 'sys-flicker-active');
+    unlockSite();
+    rewindAll();
+    termPanel.remove();
+    filesPanel.remove();
+    restoreBanner.remove();
+    vignette.remove();
+    clearAllTimers();
+    running = false;
+    btn.disabled = false;
+  }
+
+  btn.addEventListener('click', () => {
+    if (running) return;
+    runSequence().catch(() => {
+      document.body.classList.remove('sys-breach', 'sys-breach-corrupt', 'sys-flicker-active');
+      unlockSite();
+      rewindAll();
+      clearAllTimers();
+      running = false;
+      btn.disabled = false;
+      document.getElementById('hack-terminal')?.remove();
+      document.getElementById('hack-files-panel')?.remove();
+      document.getElementById('hack-restore-banner')?.remove();
+      document.getElementById('hack-vignette')?.remove();
+    });
+  });
+})();

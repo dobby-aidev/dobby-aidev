@@ -128,7 +128,7 @@
   <link rel="preconnect" href="https://dobby-contact-form.donacodex.workers.dev" crossorigin />
   <link rel="dns-prefetch" href="https://agentcritiq.com" />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Archivo:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css?v=2026_rl_mistik_v2" />
@@ -136,14 +136,8 @@
 
 <body data-initial-view="contact">
 
-  <!-- Subtle Film Grain / Organic Texture Overlay -->
-  <div class="noise-overlay"></div>
-
   <!-- Ambient Light & Particle Background Canvas -->
   <canvas id="canvas-3d"></canvas>
-
-  <!-- Fullscreen Glass Transition Layer -->
-  <canvas id="canvas-shatter-transition"></canvas>
 
   <!-- Top-Left Architectural Logo with Neural Vector Badge -->
   <a href="index.html" onclick="if(window.switchView){switchView('home');return false;}" class="at-logo-top" title="Home">
@@ -167,6 +161,12 @@
       <div class="at-nav-divider"></div>
       <a href="about.html" onclick="if(window.switchView){switchView('contact');return false;}" class="at-nav-item active" id="nav-contact"
         data-i18n="nav_contact">HAKKINDA</a>
+          <div class="at-nav-divider"></div>
+      <button type="button" class="at-cmd-trigger" onclick="if(window.openCommandPalette)openCommandPalette()"
+        aria-label="Command Palette">
+        <span class="at-cmd-trigger-label">CMD</span>
+        <span class="at-cmd-kbd">⌘K</span>
+      </button>
     </nav>
   </header>
 
@@ -248,6 +248,21 @@
     </div>
     <div class="at-hud-bottom-center">
       <span class="at-hud-system-status" data-i18n="footer_rights">© 2026 Dona Codex. All rights reserved.</span>
+    </div>
+    <div class="at-hud-bottom-right">
+      <div class="at-hack-wrapper">
+        <div class="at-hack-tooltip">
+          <span class="at-hack-tooltip-warn" data-i18n="hack_warn">⚠ SAKIN TIKLAMA</span>
+          <span class="at-hack-tooltip-sub" data-i18n="hack_sub">tıklarsan olacaklardan&#10;ben sorumlu değilim</span>
+        </div>
+        <button id="hack-trigger-btn" class="at-circle-btn at-hack-trigger-btn" aria-label="Sistem tanılama">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -459,7 +474,7 @@
             </a>
 
             <!-- Dona Nova -->
-            <a href="https://donanova.donacodex.workers.dev" target="_blank" rel="noopener noreferrer"
+            <a href="https://nova.donacodex.com" target="_blank" rel="noopener noreferrer"
               class="at-network-tile" data-cat="live">
               <div class="at-node-left">
                 <span class="at-node-badge live">CANLI</span>
@@ -527,6 +542,19 @@
     </section>
 
   </main>
+  <!-- Neural Command Palette (Cmd+K / /) -->
+  <div class="cmd-palette-backdrop" id="cmd-palette" role="dialog" aria-modal="true" aria-hidden="true"
+    aria-label="Neural Command Palette">
+    <div class="cmd-palette-dialog">
+      <div class="cmd-palette-input-row">
+        <span class="cmd-palette-prompt">&gt;_</span>
+        <input type="text" id="cmd-palette-input" class="cmd-palette-input" autocomplete="off" spellcheck="false"
+          placeholder="Proje, görünüm veya komut ara..." />
+        <button type="button" class="cmd-palette-esc" onclick="if(window.closeCommandPalette)closeCommandPalette()">ESC</button>
+      </div>
+      <div class="cmd-palette-list" id="cmd-palette-list"></div>
+    </div>
+  </div>
 
   <script src="script.js?v=verified_links_preloaded_v23"></script>
 </body>
